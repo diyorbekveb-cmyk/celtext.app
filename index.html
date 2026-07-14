@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="uz" class="scroll-smooth dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CELTEX AI LMS</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="shortcut icon" href="/logo.png" type="image/x-icon">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .glass {
+            background: rgba(204, 203, 203, 0.02);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .dark .glass {
+            background: rgba(238, 236, 236, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .neon-glow-blue {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .neon-glow-purple {
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .neon-glow-emerald {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .neon-glow-amber {
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #6366f1;
+            border-radius: 10px;
+        }
+
+        .app-down {
+            display: none !important;
+        }
+
+        .menuu {
+            width: 100%;
+            text-align: center;
+            justify-content: center;
+            display: none;
+            z-index: 100;
+            position: fixed !important;
+            bottom: .5rem;
+            left: 0;
+        }
+
+        .tab-menu {
+            backdrop-filter: blur(10px);
+            padding: .5rem .5rem;
+            width: 80%;
+            justify-content: space-between;
+            border-radius: 3rem;
+            transform: translateY(80px);
+            border: 2px solid #1f1f1f90;
+        }
+
+        .flexx {
+            transform: translateY(0);
+        }
+
+        .active-item,
+        .tab-menu i:hover {
+            background: rgba(85, 85, 85, 0.645);
+            color: white !important;
+        }
+
+        .tab-menu i {
+            font-size: 1.4rem;
+            padding: .8rem;
+            border-radius: 50%;
+            color: gray;
+        }
+
+        #activeGrammarWindow,
+        #activeQuizWindow,
+        #activeWritingWindow {
+            position: fixed;
+            z-index: 101;
+            backdrop-filter: blur(15px);
+            top: 5.5rem;
+            left: 0;
+            width: 90%;
+            height: 80vh;
+            margin-inline: 1rem;
+            overflow-y: auto;
+            border: 2px solid #80808090;
+        }
+
+        @media (max-width:768px) {
+            .app-down {
+                display: block !important;
+            }
+
+            .menuu {
+                display: flex;
+            }
+
+            #menu1teach,
+            #menu2teach,
+            #menu3teach,
+            #menu4teach {
+                display: none;
+                position: fixed;
+                top: 5.5rem;
+                left: 0;
+                width: 90%;
+                margin-inline: 1rem;
+                height: 70vh;
+                z-index: 90;
+                box-shadow: 0 0 1rem rgba(128, 128, 128, 0.401);
+                border: 2px solid rgba(128, 128, 128, 0.523);
+                animation: tabmenuanim .4s ease-in-out;
+            }
+
+            @keyframes tabmenuanim {
+                0% {
+                    opacity: 0;
+                    transform: translateX(50px);
+                }
+
+                100% {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        }
+
+        #chatbotToggleBtn {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 9999px;
+            background: linear-gradient(to right, #3b82f6, #10b981);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        #chatbotWindow {
+            border: 3px solid rgba(131, 130, 130, 0.54);
+            backdrop-filter: blur(5px);
+        }
+
+        .login-modal {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgb(158, 155, 155);
+        }
+    </style>
+</head>
+
+<body class="bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 transition-colors duration-200">
+
+    <!-- HEADER / NAV -->
+    <header class="fixed top-0 left-0 w-full z-40 glass border-b shadow-sm dark:border-slate-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div id="logoBtn" class="flex items-center space-x-2 cursor-pointer">
+                <span class="text-2xl font-black bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 bg-clip-text text-transparent">CELTEX</span>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <select style="display: none;" id="langSelect" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 text-sm focus:outline-none text-slate-950 dark:text-slate-50">
+                    <option value="uz">O'zbekcha</option>
+                    <option value="en">English</option>
+                    <option value="ru">Русский</option>
+                </select>
+
+                <button style="display: none;" id="themeToggle" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-xl transition-all cursor-pointer">
+                    <i class='bx bx-sun text-amber-500 dark:text-slate-400' id="themeIcon"></i>
+                </button>
+
+                <button id="authBtn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium hover:opacity-90 transition-all shadow-md flex items-center space-x-2 cursor-pointer">
+                    <i class='bx bx-log-in-circle'></i>
+                    <span id="authBtnText" style="font-size: .8rem;" data-key="navLogin">Tizimga kirish</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN VIEWS -->
+    <main class="pt-20 min-h-screen">
+
+        <!-- LANDING PAGE -->
+        <section id="landing-page" class="view-section block">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 relative overflow-hidden">
+                <div class="absolute top-10 left-1/2 -translate-x-1/2 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center text-left">
+
+                    <div class="flex flex-col items-start text-left">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-blue-50 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 mb-6">
+                            <i class='bx bx-sparkles animate-pulse'></i> AI-Powered Next Gen LMS
+                        </span>
+
+                        <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-6 text-slate-900 dark:text-white" id="heroTitle" data-key="heroTitle">
+                            An'anaviy ta'limni <br>
+                            <span class="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 bg-clip-text text-transparent">
+                                AI bilan
+                            </span> o'zgartiring
+                        </h1>
+
+                        <p class="text-lg text-slate-600 dark:text-slate-400 mb-8 max-w-xl" id="heroDesc" data-key="heroDesc">
+                            IELTS va CEFR tayyorlov markazlari uchun ultra-tezkor avtomatlashtirilgan tizim. Assistent o'qituvchilar o'rnini bosuvchi chaqmoqdek tez AI agentlar, Interaktiv testlar, Grammatika mashqlari va Writing tahlili.
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                            <button id="heroTryBtn" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:scale-105 transition-transform duration-200 shadow-lg neon-glow-purple cursor-pointer text-center" data-key="heroBtn">
+                                Platformani sinab ko'rish
+                            </button>
+                            <a class="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:scale-105 transition-transform duration-200 shadow-lg neon-glow-purple cursor-pointer app-down text-center" href="./">
+                                Ilovani o'rnatish
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="relative w-full flex justify-center lg:justify-end">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-blue-500/20 to-purple-500/20 rounded-2xl blur-2xl -z-10"></div>
+                        <div class="w-full max-w-xl aspect-video rounded-2xl bg-gradient-to-tr from-indigo-900 to-slate-950 shadow-2xl border border-slate-800 flex items-center justify-center p-6 text-center text-slate-400">
+                            <div>
+                                <i class="bx bx-server text-5xl text-indigo-500 mb-4 animate-bounce"></i>
+                                <h3 class="text-xl font-bold text-white mb-2">CELTEX LMS Core Online</h3>
+                                <p class="text-xs">Ushbu tizim Vercel va Google Cloud platformalariga to'liq moslashtirilgan.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- LOGIN PAGE -->
+        <section style="padding: 1rem;" id="login-page" class="view-section hidden py-20">
+            <div style="padding: 2rem;" class="max-w-md mx-auto p-8 rounded-2xl glass shadow-xl border border-slate-100 dark:border-slate-900 login-modal">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold" data-key="loginWelcome">Xush kelibsiz</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-key="loginSub">Tizimga kirish uchun ma'lumotlarni kiriting</p>
+                </div>
+                <form id="loginForm" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-1.5" data-key="loginUserLabel">Login kiriting...</label>
+                        <div class="relative text-slate-950 dark:text-slate-50">
+                            <i class='bx bx-user absolute left-3 top-3.5 text-slate-400 text-lg'></i>
+                            <input type="text" id="username" required class="w-full pl-10 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none transition-all focus:border-blue-500" placeholder="Login...">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1.5" data-key="loginPassLabel">Parol kiriting...</label>
+                        <div class="relative text-slate-950 dark:text-slate-50">
+                            <i class='bx bx-lock-alt absolute left-3 top-3.5 text-slate-400 text-lg'></i>
+                            <input type="password" id="password" required class="w-full pl-10 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none transition-all focus:border-blue-500" placeholder="Parol...">
+                        </div>
+                    </div>
+                    <div id="loginError" class="text-red-500 text-sm hidden flex items-center gap-1">
+                        <i class='bx bx-error-circle'></i> <span data-key="loginErrorTxt">Login yoki parol xato!</span>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:opacity-95 transition-all shadow-md cursor-pointer" data-key="loginSubmitBtn">
+                        Tizimga xavfsiz kirish
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- DEVELOPER DASHBOARD -->
+        <section id="dev-dashboard" class="view-section hidden max-w-7xl mx-auto px-4 py-8">
+            <div class="flex items-center justify-between mb-8 border-b pb-4 dark:border-slate-900">
+                <div>
+                    <h2 class="text-2xl font-bold flex items-center gap-2 text-blue-500"><i class='bx bx-code-alt'></i>
+                        <span data-key="devTitle">Developer Panel</span>
+                    </h2>
+                    <p class="text-xs text-slate-400" data-key="devSub">O'quv markazlari (Adminlar)ni ro'yxatga olish oynasi</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="p-5 rounded-xl glass border">
+                    <span class="text-slate-400 text-xs" data-key="statTotalCenters">Jami O'quv Markazlar</span>
+                    <h4 class="text-2xl font-bold mt-1 text-purple-500" id="statAdmins">0</h4>
+                </div>
+                <div class="p-5 rounded-xl glass border">
+                    <span class="text-slate-400 text-xs" data-key="statGlobalTeachers">Global O'qituvchilar</span>
+                    <h4 class="text-2xl font-bold mt-1 text-blue-500" id="statTeachers">0</h4>
+                </div>
+                <div class="p-5 rounded-xl glass border">
+                    <span class="text-slate-400 text-xs" data-key="statGlobalStudents">Global O'quvchilar</span>
+                    <h4 class="text-2xl font-bold mt-1 text-emerald-500" id="statStudents">0</h4>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="p-6 rounded-2xl glass border h-fit">
+                    <h3 class="text-lg font-bold mb-4 flex items-center gap-1.5 text-purple-500"><i class='bx bx-shield-quarter'></i> <span data-key="addCenterTitle">Yangi O'quv Markazi qo'shish</span></h3>
+                    <form id="createAdminForm" class="space-y-4">
+                        <input type="text" id="admFirst" data-placeholder="placeholderCenterName" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <input type="text" id="admLast" data-placeholder="placeholderResponsible" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <input type="text" id="admPhone" data-placeholder="placeholderPhone" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <input type="text" id="admUser" data-placeholder="placeholderLogin" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <input type="password" id="admPass" data-placeholder="placeholderPass" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <button type="submit" class="w-full py-2 bg-purple-600 text-white rounded-lg text-sm font-semibold hover:bg-purple-700 cursor-pointer" data-key="btnCreateCenter">Markazni Yaratish</button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-2 p-6 rounded-2xl glass border">
+                    <h3 class="text-lg font-bold mb-4 flex items-center gap-1.5"><i class='bx bx-list-ul text-blue-500'></i> <span data-key="registeredCenters">Ro'yxatdan o'tgan O'quv Markazlari</span></h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b dark:border-slate-900 text-slate-400">
+                                    <th class="p-3" data-key="thCenterName">Markaz nomi</th>
+                                    <th class="p-3" data-key="thResponsible">Mas'ul</th>
+                                    <th class="p-3" data-key="thLogin">Login</th>
+                                    <th class="p-3 text-right" data-key="thAction">O'chirish</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN DASHBOARD -->
+        <section id="admin-dashboard" class="view-section hidden max-w-7xl mx-auto px-4 py-8">
+            <div class="flex items-center justify-between mb-8 border-b pb-4 dark:border-slate-900">
+                <div>
+                    <h2 class="text-2xl font-bold flex items-center gap-2 text-purple-500"><i class='bx bx-shield'></i>
+                        <span id="localCenterName">O'quv Markazi</span>
+                    </h2>
+                    <p class="text-xs text-slate-400" data-key="adminSub">Ushbu markazga tegishli Ustozlar va Guruhlar boshqaruvi</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+                <div class="p-6 rounded-2xl glass border h-fit">
+                    <h3 class="text-lg font-bold mb-4 flex items-center gap-1.5 text-purple-500"><i class='bx bx-group'></i> <span data-key="openGroupTitle">Yangi Guruh Ochish</span></h3>
+                    <form id="createGroupForm" class="space-y-4">
+                        <input type="text" id="grpName" data-placeholder="placeholderGroupName" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <input type="text" id="grpRoom" data-placeholder="placeholderRoom" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <button type="submit" class="w-full py-2 bg-purple-600 text-white rounded-lg text-sm font-semibold hover:bg-purple-700 cursor-pointer" data-key="btnConfirmGroup">Guruhni Tasdiqlash</button>
+                    </form>
+                </div>
+                <div class="lg:col-span-2 p-6 rounded-2xl glass border">
+                    <h3 class="text-lg font-bold mb-4" data-key="availableGroups">Mavjud Guruhlar</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b dark:border-slate-900 text-slate-400">
+                                    <th class="p-3" data-key="thGroupName">Guruh Nomi</th>
+                                    <th class="p-3" data-key="thRoom">Xona / Vaqt</th>
+                                    <th class="p-3 text-right" data-key="thAction">O'chirish</th>
+                                </tr>
+                            </thead>
+                            <tbody id="groupTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="p-6 rounded-2xl glass border h-fit">
+                    <h3 class="text-lg font-bold mb-4 flex items-center gap-1.5 text-blue-500"><i class='bx bx-user-plus'></i> <span data-key="addTeacherTitle">Yangi O'qituvchi qo'shish</span></h3>
+                    <form id="createTeacherForm" class="space-y-4">
+                        <input type="text" id="tchFirst" data-placeholder="placeholderName" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <input type="text" id="tchLast" data-placeholder="placeholderSurname" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <input type="text" id="tchDegree" data-placeholder="placeholderDegree" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <input type="text" id="tchUser" data-placeholder="placeholderLogin" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <input type="password" id="tchPass" data-placeholder="placeholderPass" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <button type="submit" class="w-full py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 cursor-pointer" data-key="btnSaveTeacher">Ustozni Saqlash</button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-2 p-6 rounded-2xl glass border">
+                    <h3 class="text-lg font-bold mb-4" data-key="centerTeachers">Markazning O'qituvchilari</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b dark:border-slate-900 text-slate-400">
+                                    <th class="p-3" data-key="thFullName">Ism Familiya</th>
+                                    <th class="p-3" data-key="thQualification">Kvalifikatsiya</th>
+                                    <th class="p-3" data-key="thLogin">Login</th>
+                                    <th class="p-3 text-right" data-key="thAction">Amal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacherTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TEACHER DASHBOARD -->
+        <section id="teacher-dashboard" class="view-section hidden max-w-7xl mx-auto px-4 py-8">
+            <div class="mb-8 border-b pb-4 dark:border-slate-900 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-emerald-500 flex items-center gap-2"><i class='bx bx-chalkboard'></i> <span data-key="teacherPanelTitle">Ustozlar Paneli</span></h2>
+                    <p class="text-xs text-slate-400">Guruh, test, insho va grammatika topshiriqlarini to'liq nazorat qilish</p>
+                </div>
+                <div class="flex flex-wrap gap-2.5">
+                    <button id="openGrammarModalBtn" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-xs font-semibold rounded-xl shadow-md hover:scale-105 transition-all cursor-pointer flex items-center gap-1 neon-glow-amber">
+                        <i class='bx bx-book-open text-base'></i> <span>AI Grammatika Qo'shish</span>
+                    </button>
+                    <button id="openWritingModalBtn" class="px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-xs font-semibold rounded-xl shadow-md hover:scale-105 transition-all cursor-pointer flex items-center gap-1 neon-glow-blue">
+                        <i class='bx bx-edit text-base'></i> <span>AI Writing Qo'shish</span>
+                    </button>
+                    <button id="openTaskModalBtn" class="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-semibold rounded-xl shadow-md hover:scale-105 transition-all cursor-pointer flex items-center gap-1 neon-glow-emerald" data-key="btnAddAiTask">
+                        <i class='bx bx-plus-circle text-base'></i> <span>AI Test Qo'shish</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- O'QUVCHI QO'SHISH -->
+                <div id="menu2teach" class="p-6 rounded-2xl glass border h-fit">
+                    <h3 class="text-lg font-bold mb-4 text-blue-500" data-key="addStudentTitle">Yangi O'quvchi qo'shish</h3>
+                    <form id="createStudentForm" class="space-y-4">
+                        <input type="text" id="stdFirst" data-placeholder="placeholderName" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <input type="text" id="stdLast" data-placeholder="placeholderSurname" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1 font-medium" data-key="labelSelectGroup">Guruhni Tanlang</label>
+                            <select id="stdGroupSelect" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50"></select>
+                        </div>
+                        <input type="text" id="stdUser" data-placeholder="placeholderLogin" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <input type="password" id="stdPass" data-placeholder="placeholderPass" required class="w-full p-2.5 rounded-lg bg-white dark:bg-slate-900 border dark:border-slate-800 text-sm outline-none text-slate-950 dark:text-slate-50">
+                        <button type="submit" class="w-full py-2 bg-emerald-600 text-white rounded-lg text-sm font-semibold cursor-pointer" data-key="btnAddToSystem">Tizimga qo'shish</button>
+                    </form>
+                </div>
+
+                <!-- O'QUVCHILAR RO'YXATI -->
+                <div id="menu3teach" class="p-6 rounded-2xl glass border">
+                    <h3 class="text-md font-bold mb-2 flex items-center gap-1"><i class='bx bx-user text-blue-400'></i>
+                        <span data-key="activeStudentsTitle">Aktiv O'quvchilar</span>
+                    </h3>
+                    <ul id="studentList" class="space-y-2 text-sm max-h-[350px] overflow-y-auto pr-2"></ul>
+                </div>
+
+                <!-- KELIB TUSHGAN NATIJALAR -->
+                <div id="menu4teach" class="p-6 rounded-2xl glass border border-purple-500/20 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-md font-bold flex items-center gap-1 text-purple-400"><i class='bx bx-data'></i> <span data-key="receivedResultsTitle">Kelib Tushgan Natijalar</span></h3>
+                            <button onclick="clearAllResults()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 transition-all cursor-pointer flex items-center gap-1">
+                                <i class='bx bx-trash'></i> Tozalash
+                            </button>
+                        </div>
+                        <div id="teacherResultsBox" class="space-y-2 text-xs max-h-[350px] overflow-y-auto pr-1">
+                            <p class="text-slate-400 italic" data-key="noResultsYet">Hozircha natijalar yo'q.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STUDENT DASHBOARD -->
+        <section id="student-dashboard" class="view-section hidden max-w-7xl mx-auto px-4 py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="p-6 rounded-2xl glass border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold"><span data-key="studentWelcome">Salom, Talaba!</span> 👋</h2>
+                            <p class="text-sm text-slate-400 mt-1"><span data-key="studentGroupLabel">Guruhingiz:</span>
+                                <span id="studentGroupName" class="font-bold text-blue-500">Yuklanmoqda...</span>
+                            </p>
+                        </div>
+                        <div class="px-4 py-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 text-sm font-bold flex items-center gap-1 border border-amber-500/20">
+                            <i class='bx bx-coin-stack animate-bounce'></i> <span data-key="studentBalanceLabel">Balans:</span> <span id="studentCoins">0</span> ballar
+                        </div>
+                    </div>
+
+                    <!-- ACTIVE TIMED QUIZ INTERFACE -->
+                    <div id="activeQuizWindow" class="p-6 rounded-2xl glass border-2 border-purple-500/30 hidden relative">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-xs bg-purple-500/20 text-purple-400 px-2.5 py-1 rounded-md font-bold" id="quizProgressText">Savol: 1/5</span>
+                            <div class="flex items-center gap-1.5 text-red-500 font-mono font-bold text-sm bg-red-500/10 px-3 py-1 rounded-lg border border-red-500/20">
+                                <i class='bx bx-time-five animate-spin'></i> <span id="quizTimer">30</span>s
+                            </div>
+                        </div>
+                        <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full mb-6 overflow-hidden">
+                            <div id="quizProgressBar" class="bg-gradient-to-r from-blue-500 to-purple-500 h-full w-0 transition-all duration-300">
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <h3 class="text-lg font-bold leading-relaxed text-slate-900 dark:text-white" id="quizQuestionText">Savol matni yuklanmoqda...</h3>
+                        </div>
+                        <div id="quizOptionsBox" class="grid grid-cols-1 gap-3"></div>
+                    </div>
+
+                    <!-- ACTIVE GRAMMAR INTERFACE -->
+                    <div id="activeGrammarWindow" class="p-6 rounded-2xl glass border-2 border-amber-500/30 hidden space-y-6 relative">
+                        <div class="flex justify-between items-center border-b dark:border-slate-900 pb-3">
+                            <span class="text-xs bg-amber-500/20 text-amber-400 px-2.5 py-1 rounded-md font-bold flex items-center gap-1">
+                                <i class='bx bx-book-open'></i> Grammatika Agent Pro
+                            </span>
+                            <button onclick="document.getElementById('activeGrammarWindow').classList.add('hidden')" class="text-slate-400 hover:text-slate-200 cursor-pointer"><i class='bx bx-x text-xl'></i></button>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white" id="grammarTaskTitle">Mavzu: ...</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Berilgan gaplardagi bo'shliqlarga mos keluvchi to'g'ri variantni dropdown ro'yxatdan tanlang.</p>
+                        </div>
+                        <div id="grammarWorkspaceBox" class="space-y-4 font-medium text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                        </div>
+                        <button id="submitGrammarBtn" class="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg cursor-pointer">
+                            <i class='bx bx-check-shield'></i> Mashqni yakunlash va tekshirish
+                        </button>
+                    </div>
+
+                    <!-- WRITING SUBMIT INTERFACE -->
+                    <div id="activeWritingWindow" class="p-6 rounded-2xl glass border-2 border-indigo-500/30 hidden space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs bg-indigo-500/20 text-indigo-400 px-2.5 py-1 rounded-md font-bold">Writing Pro Agent</span>
+                            <button onclick="document.getElementById('activeWritingWindow').classList.add('hidden')" class="text-slate-400 hover:text-slate-200"><i class='bx bx-x text-xl'></i></button>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white" id="writeTaskTitle">Mavzu: ...</h3>
+                            <p class="text-xs text-slate-400 mt-1">Kutilayog'on daraja: <span id="writeTaskLevel" class="font-bold text-indigo-400">B2</span></p>
+                        </div>
+                        <textarea id="studentWritingArea" rows="8" placeholder="Insho yoki javobingizni shu yerga yozing..." class="w-full p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 outline-none text-sm focus:ring-2 focus:ring-indigo-500 text-slate-950 dark:text-slate-50"></textarea>
+                        <button id="submitWritingBtn" class="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg cursor-pointer">
+                            <i class='bx bx-paper-plane'></i> AI ga tekshirish uchun yuborish
+                        </button>
+                    </div>
+
+                    <!-- GURUH REYTINGI -->
+                    <div class="p-6 rounded-2xl glass border">
+                        <h3 class="text-md font-bold mb-3 flex items-center gap-1.5 text-emerald-500 dark:text-emerald-400">
+                            <i class='bx bx-trophy'></i> <span data-key="leaderboardTitle">Guruhdagi Peshqadamlar (Statistika)</span>
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b dark:border-slate-900 text-slate-400">
+                                        <th class="p-2" data-key="thRank">O'rin</th>
+                                        <th class="p-2" data-key="thUserSingle">Foydalanuvchi</th>
+                                        <th class="p-2 text-right" data-key="thTotalScore">To'plangan Umumiy Ball</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentLeaderboardBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STUDENT TASKS BOARD -->
+                <div class="space-y-6">
+                    <div class="p-6 rounded-2xl glass border">
+                        <h3 class="text-md font-bold mb-4 flex items-center gap-1.5"><i class='bx bx-book-open text-amber-500'></i> <span>Aktiv AI Grammatika</span></h3>
+                        <div id="studentGrammarBox" class="space-y-3 max-h-[220px] overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <div class="p-6 rounded-2xl glass border">
+                        <h3 class="text-md font-bold mb-4 flex items-center gap-1.5"><i class='bx bx-task text-purple-500'></i> <span data-key="activeAiTestsTitle">Aktiv AI Testlar</span></h3>
+                        <div id="studentTestBox" class="space-y-3 max-h-[220px] overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <div class="p-6 rounded-2xl glass border">
+                        <h3 class="text-md font-bold mb-4 flex items-center gap-1.5"><i class='bx bx-edit-alt text-indigo-500'></i> <span>Aktiv AI Writing Vazifalar</span></h3>
+                        <div id="studentWritingBox" class="space-y-3 max-h-[220px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- TEACHER GRAMMAR TASK MODAL -->
+    <div id="grammarModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden backdrop-blur-sm">
+        <div class="w-full max-w-lg p-6 rounded-2xl bg-white dark:bg-slate-950 border dark:border-slate-900 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b pb-3 dark:border-slate-900">
+                <h3 class="text-xl font-bold bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent flex items-center gap-1.5">
+                    <i class='bx bx-book-open'></i> <span>Aqlli AI Grammatika Yaratish</span>
+                </h3>
+                <button id="closeGrammarModalX" class="text-slate-400 hover:text-slate-200 text-2xl cursor-pointer"><i class='bx bx-x'></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Grammatika Mavzusi</label>
+                    <input type="text" id="grammarTopicInput" placeholder="Masalan: Present Continuous or Articles" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 outline-none focus:ring-2 focus:ring-amber-500 text-sm text-slate-950 dark:text-slate-50">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Daraja</label>
+                        <select id="grammarLevelSelect" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 outline-none text-sm text-slate-950 dark:text-slate-50">
+                            <option value="A1">CEFR: A1</option>
+                            <option value="A2">CEFR: A2</option>
+                            <option value="B1" selected>CEFR: B1</option>
+                            <option value="B2">CEFR: B2</option>
+                            <option value="C1">CEFR: C1</option>
+                            <option value="IELTS 5.0-6.0">IELTS: 5.0 - 6.0</option>
+                            <option value="IELTS 6.5+">IELTS: 6.5+</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Gaplar Soni</label>
+                        <select id="grammarCountSelect" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 outline-none text-sm text-slate-950 dark:text-slate-50">
+                            <option value="3">3 ta gap</option>
+                            <option value="5" selected>5 ta gap</option>
+                            <option value="10">10 ta gap</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Nashr etiladigan Guruhlar</label>
+                    <div id="grammarGroupsContainer" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 max-h-32 overflow-y-auto space-y-2 text-xs">
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 pt-2">
+                <button id="cancelGrammarModalBtn" class="px-4 py-2 rounded-xl border dark:border-slate-800 text-sm font-medium cursor-pointer">Bekor qilish</button>
+                <button id="submitGrammarModalBtn" class="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-sm font-semibold rounded-xl cursor-pointer flex items-center gap-1 shadow-md">
+                    <i class='bx bx-wand'></i> <span>AI Mashqni Generatsiya Qilish</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEACHER TEST TASK MODAL -->
+    <div id="taskModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden backdrop-blur-sm">
+        <div class="w-full max-w-lg p-6 rounded-2xl bg-white dark:bg-slate-950 border dark:border-slate-900 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b pb-3 dark:border-slate-900">
+                <h3 class="text-xl font-bold bg-gradient-to-r from-emerald-500 to-teal-500 bg-clip-text text-transparent flex items-center gap-1.5">
+                    <i class='bx bx-bot'></i> <span data-key="modalMainTitle">Aqlli AI Test Yaratish</span>
+                </h3>
+                <button id="closeTaskModalX" class="text-slate-400 hover:text-slate-200 text-2xl cursor-pointer"><i class='bx bx-x'></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1" data-key="modalTopicLabel">Mavzu nomi</label>
+                    <input type="text" id="modalTopic" data-placeholder="placeholderTopicExample" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-slate-950 dark:text-slate-50">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Mavjud Daraja</label>
+                        <select id="modalLevel" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 outline-none text-sm text-slate-950 dark:text-slate-50">
+                            <option value="A1">A1 Level</option>
+                            <option value="A2">A2 Level</option>
+                            <option value="B1">B1 Level</option>
+                            <option value="B2" selected>B2 Level</option>
+                            <option value="C1">C1 Level</option>
+                            <option value="IELTS Academic">IELTS Academic</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1" data-key="modalCountLabel">Savollar Soni</label>
+                        <select id="modalCount" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 outline-none text-sm text-slate-950 dark:text-slate-50">
+                            <option value="3">3</option>
+                            <option value="5" selected>5</option>
+                            <option value="10">10</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1" data-key="modalGroupsLabel">Nashr etiladigan Guruhlar</label>
+                    <div id="modalGroupsContainer" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 max-h-32 overflow-y-auto space-y-2 text-xs">
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 pt-2">
+                <button id="cancelModalBtn" class="px-4 py-2 rounded-xl border dark:border-slate-800 text-sm font-medium cursor-pointer" data-key="btnCancel">Bekor qilish</button>
+                <button id="submitModalBtn" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-sm font-semibold rounded-xl cursor-pointer flex items-center gap-1">
+                    <i class='bx bx-wand'></i> <span data-key="btnAiGenerate">AI Generatsiya va Yuborish</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEACHER WRITING TASK MODAL -->
+    <div id="writingModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden backdrop-blur-sm">
+        <div class="w-full max-w-lg p-6 rounded-2xl bg-white dark:bg-slate-950 border dark:border-slate-900 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b pb-3 dark:border-slate-900">
+                <h3 class="text-xl font-bold bg-gradient-to-r from-blue-500 to-indigo-500 bg-clip-text text-transparent flex items-center gap-1.5">
+                    <i class='bx bx-edit'></i> <span>AI Writing Vazifa Yaratish</span>
+                </h3>
+                <button id="closeWritingModalX" class="text-slate-400 hover:text-slate-200 text-2xl cursor-pointer"><i class='bx bx-x'></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Writing Mavzusi (Topic / Question)</label>
+                    <input type="text" id="writingTopic" placeholder="Discuss the advantages and disadvantages of online education..." class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 outline-none focus:ring-2 focus:ring-blue-500 text-sm text-slate-950 dark:text-slate-50">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Kutilayotgan Tekshiruv Darajasi</label>
+                    <select id="writingLevel" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 outline-none text-sm text-slate-950 dark:text-slate-50">
+                        <option value="A1">CEFR: A1</option>
+                        <option value="A2">CEFR: A2</option>
+                        <option value="B1">CEFR: B1</option>
+                        <option value="B2" selected>CEFR: B2</option>
+                        <option value="C1">CEFR: C1</option>
+                        <option value="C2">CEFR: C2</option>
+                        <option value="IELTS 5.0">IELTS: 5.0</option>
+                        <option value="IELTS 6.5">IELTS: 6.5</option>
+                        <option value="IELTS 7.5">IELTS: 7.5</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Nashr etiladigan Guruhlar</label>
+                    <div id="writingGroupsContainer" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border dark:border-slate-800 max-h-32 overflow-y-auto space-y-2 text-xs">
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 pt-2">
+                <button id="cancelWritingModalBtn" class="px-4 py-2 rounded-xl border dark:border-slate-800 text-sm font-medium cursor-pointer">Bekor qilish</button>
+                <button id="submitWritingModalBtn" class="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold rounded-xl cursor-pointer flex items-center gap-1">
+                    <i class='bx bx-send'></i> <span>Vazifani Yuborish</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULT MODAL -->
+    <div id="quizResultModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 hidden backdrop-blur-md">
+        <div class="w-full max-w-xl p-6 rounded-2xl glass text-slate-950 dark:text-white shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-950">
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 bg-gradient-to-tr from-purple-600 to-blue-500 rounded-full flex items-center justify-center mx-auto text-3xl shadow-lg text-white">
+                    <i class='bx bx-award animate-bounce'></i>
+                </div>
+                <h3 class="text-2xl font-bold bg-gradient-to-r from-purple-500 to-blue-400 bg-clip-text text-transparent" id="resultTitleDynamic">Natija!</h3>
+                <p class="text-xs text-slate-400" id="resModalTopic">Mavzu: Noma'lum</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 text-center">
+                <div class="p-4 rounded-xl bg-purple-500/10 border border-purple-500/20">
+                    <span class="text-[11px] text-slate-400 block uppercase tracking-wider" id="resModalLabelLeft">Ko'rsatkich</span>
+                    <h4 class="text-3xl font-extrabold text-purple-600 dark:text-purple-400 mt-1" id="resModalPercent">0%</h4>
+                </div>
+                <div class="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20">
+                    <span class="text-[11px] text-slate-400 block uppercase tracking-wider">Mukofot Ball</span>
+                    <h4 class="text-3xl font-extrabold text-blue-600 dark:text-blue-400 mt-1" id="resModalScore">0 ball</h4>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <h4 class="text-sm font-bold flex items-center gap-1 text-slate-700 dark:text-slate-300"><i class='bx bx-list-check text-purple-500'></i> <span>Tahlil hisoboti:</span></h4>
+                <div id="resModalErrorsBox" class="space-y-3 text-xs max-h-60 overflow-y-auto pr-1"></div>
+            </div>
+
+            <button id="closeResultModalBtn" class="w-full py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white text-sm font-bold rounded-xl cursor-pointer hover:opacity-90 transition-all" data-key="btnBackToPanel">
+                Panelga qaytish
+            </button>
+        </div>
+    </div>
+
+    <!-- CHATBOT -->
+    <div style="z-index: 100;" class="fixed bottom-20 left-6 z-30 chatbot-container">
+        <button id="chatbotToggleBtn" class="w-14 h-14 rounded-full bg-gradient-to-r from-blue-600 to-emerald-500 text-white flex items-center justify-center text-2xl shadow-xl hover:scale-110 transition-all duration-300 cursor-pointer neon-glow-emerald">
+            <i class='bx bx-bot' id="chatbotIcon"></i>
+        </button>
+        <div id="chatbotWindow" class="hidden absolute bottom-18 left-0 w-80 sm:w-96 h-[420px] rounded-2xl glass shadow-2xl flex flex-col overflow-hidden bg-white dark:bg-slate-950">
+            <div class="p-4 bg-gradient-to-r from-blue-600 to-emerald-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class='bx bx-sparkles animate-pulse text-emerald-300 text-xl'></i>
+                    <div>
+                        <h4 class="text-sm font-bold">CELTEX Assistant</h4>
+                        <p class="text-[10px] text-emerald-200">Bu AI xato qilishi mumkin!</p>
+                    </div>
+                </div>
+                <button id="chatbotCloseX" class="text-white/80 text-xl cursor-pointer"><i class='bx bx-x'></i></button>
+            </div>
+            <div id="chatbotMessages" class="flex-1 p-4 overflow-y-auto space-y-3 text-xs"></div>
+            <form id="chatbotForm" class="p-3 border-t dark:border-slate-900 flex gap-2 items-center">
+                <input type="text" id="chatbotInput" data-placeholder="placeholderChatInput" required class="flex-1 px-3 py-2 bg-slate-100 dark:bg-slate-900 border dark:border-slate-800 rounded-xl text-xs outline-none text-slate-950 dark:text-slate-50">
+                <button type="submit" class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg cursor-pointer"><i class='bx bx-send'></i></button>
+            </form>
+        </div>
+    </div>
+
+    <div class="menuu">
+        <div class="tab-menu">
+            <i class="bx item1"></i>
+            <i class="bx item2"></i>
+            <i class="bx item3"></i>
+            <i class="bx item4"></i>
+        </div>
+    </div>
+
+    <footer class="border-t dark:border-slate-900 py-6 text-center text-xs text-slate-400 mt-12">
+        &copy; 2026 CELTEX AI Platform. All rights reserved.
+    </footer>
+
+    <div id="teacherViewTaskModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 hidden backdrop-blur-sm">
+        <div id="teacherModalContainer" class="w-full max-w-lg p-6 rounded-2xl bg-white dark:bg-slate-950 border dark:border-slate-800 shadow-2xl scale-100 transition-all">
+            <div class="flex items-center justify-between border-b pb-3 dark:border-slate-800">
+                <h3 id="teacherModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Natija tafsilotlari</h3>
+                <button onclick="closeTeacherViewModal()" class="text-slate-400 hover:text-red-500 text-2xl transition-colors">&times;</button>
+            </div>
+            <div id="teacherModalBadge" class="inline-block mt-3 px-3 py-1 bg-blue-500/10 text-blue-500 text-[10px] font-bold rounded-lg uppercase"></div>
+            <div id="teacherModalBody" class="mt-4 text-sm text-slate-600 dark:text-slate-400 max-h-[60vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <div id="hacked-dashboard" class="hidden fixed inset-0 z-[9999] bg-black text-green-500 font-mono p-6 overflow-y-auto selection:bg-green-900 selection:text-green-300">
+        <div id="terminal-output" class="whitespace-pre-wrap leading-relaxed mb-4">
+            <div>======================================================================</div>
+            <div>CELTEX SECURITY SUB-SYSTEM v1.0.4 - RESTRICTED ACCESS AREA</div>
+            <div>======================================================================</div>
+            <div>Tizimga kirish uchun maxsus faollashtirish kodini kiriting...</div>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="text-green-500 animate-pulse font-bold">&gt;</span>
+            <input type="text" id="terminal-input" autofocus autocomplete="off" spellcheck="false" class="flex-1 bg-transparent border-none outline-none text-green-500 font-mono focus:ring-0 p-0 m-0 w-full bg-black">
+        </div>
+    </div>
+
+    <!-- Load the modular JavaScript logic securely -->
+    <script type="module" src="./src/app.js"></script>
+</body>
+
+</html>

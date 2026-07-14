@@ -1,0 +1,6 @@
+{
+  "name": "CELTEX AI LMS",
+  "description": "IELTS va CEFR tayyorlov markazlari uchun ultra-tezkor avtomatlashtirilgan AI LMS platformasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
